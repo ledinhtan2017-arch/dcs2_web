@@ -142,11 +142,28 @@ $mainImage = $images[0] ?? null;
         <?php else: ?><p>Chưa có đánh giá nào.</p><?php endif; ?>
 
         <?php if (!empty($reviewItem)): ?>
+            <style>
+                .review-rating { border: 0; padding: 0; margin: 0; }
+                .review-rating-stars { display: inline-flex; flex-direction: row-reverse; }
+                .review-rating-stars input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+                .review-rating-stars label { cursor: pointer; color: #777; font-size: 36px; line-height: 1.2; padding: 2px; }
+                .review-rating-stars label span::before { content: '\2606'; }
+                .review-rating-stars input:checked ~ label { color: #a76700; }
+                .review-rating-stars input:checked ~ label span::before { content: '\2605'; }
+                .review-rating-stars input:focus-visible + label { outline: 2px solid currentColor; outline-offset: 2px; }
+            </style>
             <form method="post" action="/products/<?= rawurlencode($product['slug']) ?>/reviews" style="margin-top:var(--space-xl);max-width:550px;">
                 <?= $csrf_field ?>
                 <input type="hidden" name="order_item_id" value="<?= (int)$reviewItem ?>">
-                <label class="form-label" for="review-rating">Đánh giá của bạn</label>
-                <select class="form-input" id="review-rating" name="rating" required><option value="">Chọn số sao</option><?php for ($i=5; $i>=1; $i--): ?><option value="<?= $i ?>"><?= $i ?> sao</option><?php endfor; ?></select>
+                <fieldset class="review-rating">
+                    <legend class="form-label">Đánh giá của bạn</legend>
+                    <div class="review-rating-stars">
+                        <?php for ($i = 5; $i >= 1; $i--): ?>
+                            <input type="radio" id="review-rating-<?= $i ?>" name="rating" value="<?= $i ?>" aria-label="<?= $i ?> sao" required>
+                            <label for="review-rating-<?= $i ?>"><span aria-hidden="true"></span></label>
+                        <?php endfor; ?>
+                    </div>
+                </fieldset>
                 <label class="form-label" for="review-body" style="margin-top:12px;">Nhận xét (không bắt buộc)</label>
                 <textarea class="form-input" id="review-body" name="body" rows="3" maxlength="2000"></textarea>
                 <button class="btn btn-primary" type="submit" style="margin-top:12px;">Gửi đánh giá</button>
