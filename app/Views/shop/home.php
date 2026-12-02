@@ -5,13 +5,51 @@
 $formatPrice = function($p) { return number_format((int)$p, 0, ',', '.') . ' ₫'; };
 ?>
 <!-- Hero Section -->
-<section class="hero-section">
-    <div style="width:100%;height:100%;background:linear-gradient(135deg,rgba(0,0,0,.7),rgba(0,0,0,.3)),url('https://i.pinimg.com/1200x/27/64/68/276468ac7bc7e6b5f2459a499104a478.jpg') center/cover no-repeat;display:flex;align-items:center;justify-content:center;">
-        <div class="hero-content" style="position:relative;text-align:left;bottom:auto;max-width:800px;padding:48px;">
+<section class="hero-section" aria-label="Banner nổi bật" aria-roledescription="băng chuyền">
+    <div class="hero-slide is-active" role="group" aria-label="1 / 5" style="background-image:linear-gradient(135deg,rgba(0,0,0,.75),rgba(0,0,0,.35)),url('https://i.pinimg.com/1200x/27/64/68/276468ac7bc7e6b5f2459a499104a478.jpg'),url('/assets/images/sports/poster_chaybo.jpg');">
+        <div class="hero-content">
             <h1 class="hero-title">Trang bị cho<br>chiến thắng</h1>
             <p class="hero-subtitle">Đồ thể thao chính hãng — Cầu lông, Bóng đá, Bóng rổ, Chạy bộ & Fitness</p>
-            <a href="/search?q=" class="btn btn-outline" style="background:#fff;color:#111;">Khám phá ngay</a>
+            <a href="/search?q=" class="btn btn-outline hero-link">Khám phá ngay</a>
         </div>
+    </div>
+    <div class="hero-slide" role="group" aria-label="2 / 5" aria-hidden="true" inert style="background-image:linear-gradient(135deg,rgba(0,0,0,.8),rgba(0,0,0,.35)),url('/assets/images/sports/poster_bongda.jpg');">
+        <div class="hero-content">
+            <h2 class="hero-title">Bứt phá<br>trên sân cỏ</h2>
+            <p class="hero-subtitle">Sẵn sàng cho từng trận đấu với đồ bóng đá yêu thích.</p>
+            <a href="/sports/bong-da" class="btn btn-outline hero-link">Khám phá bóng đá</a>
+        </div>
+    </div>
+    <div class="hero-slide" role="group" aria-label="3 / 5" aria-hidden="true" inert style="background-image:linear-gradient(135deg,rgba(0,0,0,.8),rgba(0,0,0,.35)),url('/assets/images/sports/poster_caulong.jpg');">
+        <div class="hero-content">
+            <h2 class="hero-title">Làm chủ<br>từng đường cầu</h2>
+            <p class="hero-subtitle">Khám phá trang bị cầu lông cho mỗi buổi tập và trận đấu.</p>
+            <a href="/sports/cau-long" class="btn btn-outline hero-link">Khám phá cầu lông</a>
+        </div>
+    </div>
+    <div class="hero-slide" role="group" aria-label="4 / 5" aria-hidden="true" inert style="background-image:linear-gradient(135deg,rgba(0,0,0,.8),rgba(0,0,0,.35)),url('/assets/images/sports/poster_bongro.jpg');">
+        <div class="hero-content">
+            <h2 class="hero-title">Bứt tốc<br>trên sân bóng rổ</h2>
+            <p class="hero-subtitle">Khám phá trang bị cho những giờ phút trên sân bóng rổ.</p>
+            <a href="/sports/bong-ro" class="btn btn-outline hero-link">Khám phá bóng rổ</a>
+        </div>
+    </div>
+    <div class="hero-slide" role="group" aria-label="5 / 5" aria-hidden="true" inert style="background-image:linear-gradient(135deg,rgba(0,0,0,.8),rgba(0,0,0,.35)),url('/assets/images/sports/poster_chaybo.jpg');">
+        <div class="hero-content">
+            <h2 class="hero-title">Sẵn sàng<br>cho mỗi bước chạy</h2>
+            <p class="hero-subtitle">Tìm trang bị đồng hành cùng bạn trên mỗi cung đường.</p>
+            <a href="/sports/chay-bo-fitness" class="btn btn-outline hero-link">Khám phá chạy bộ</a>
+        </div>
+    </div>
+    <div class="hero-controls" hidden>
+        <div class="hero-dots" aria-label="Chọn banner">
+            <button type="button" class="hero-dot is-active" aria-label="Banner 1" aria-current="true"></button>
+            <button type="button" class="hero-dot" aria-label="Banner 2"></button>
+            <button type="button" class="hero-dot" aria-label="Banner 3"></button>
+            <button type="button" class="hero-dot" aria-label="Banner 4"></button>
+            <button type="button" class="hero-dot" aria-label="Banner 5"></button>
+        </div>
+        <button type="button" class="hero-pause">Tạm dừng</button>
     </div>
 </section>
 

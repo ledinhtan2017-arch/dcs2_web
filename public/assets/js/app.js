@@ -107,9 +107,65 @@
         return div.innerHTML;
     }
 
+    // ─── HOME BANNER ─────────────────────────────────────────────────
+    function initHeroCarousel() {
+        var hero = document.querySelector('.hero-section');
+        if (!hero) return;
+
+        var slides = hero.querySelectorAll('.hero-slide');
+        var controls = hero.querySelector('.hero-controls');
+        var dots = hero.querySelectorAll('.hero-dot');
+        var pauseButton = hero.querySelector('.hero-pause');
+        if (slides.length < 2 || !controls || dots.length !== slides.length || !pauseButton) return;
+
+        var current = 0;
+        var timer = null;
+        var paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var hovered = false;
+        var focused = false;
+
+        function showSlide(index) {
+            slides[current].classList.remove('is-active');
+            slides[current].setAttribute('aria-hidden', 'true');
+            slides[current].setAttribute('inert', '');
+            dots[current].classList.remove('is-active');
+            dots[current].removeAttribute('aria-current');
+            current = index;
+            slides[current].classList.add('is-active');
+            slides[current].removeAttribute('aria-hidden');
+            slides[current].removeAttribute('inert');
+            dots[current].classList.add('is-active');
+            dots[current].setAttribute('aria-current', 'true');
+        }
+
+        function updateTimer() {
+            clearInterval(timer);
+            timer = null;
+            pauseButton.textContent = paused ? 'Phát tiếp' : 'Tạm dừng';
+            if (!paused && !hovered && !focused && !document.hidden) {
+                timer = setInterval(function () { showSlide((current + 1) % slides.length); }, 3000);
+            }
+        }
+
+        dots.forEach(function (dot, index) {
+            dot.addEventListener('click', function () { showSlide(index); updateTimer(); });
+        });
+        pauseButton.addEventListener('click', function () { paused = !paused; updateTimer(); });
+        hero.addEventListener('mouseenter', function () { hovered = true; updateTimer(); });
+        hero.addEventListener('mouseleave', function () { hovered = false; updateTimer(); });
+        hero.addEventListener('focusin', function () { focused = true; updateTimer(); });
+        hero.addEventListener('focusout', function (event) {
+            if (!hero.contains(event.relatedTarget)) { focused = false; updateTimer(); }
+        });
+        document.addEventListener('visibilitychange', updateTimer);
+        controls.hidden = false;
+        updateTimer();
+    }
+
     // ─── INIT ────────────────────────────────────────────────────────
     document.addEventListener('DOMContentLoaded', function () {
         loadCartBadge();
+        initHeroCarousel();
     });
 })();
 

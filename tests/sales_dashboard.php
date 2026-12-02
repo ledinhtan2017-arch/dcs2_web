@@ -30,5 +30,6 @@ ob_start();
 (new \App\Controllers\AdminController())->dashboard();
 $html = ob_get_clean();
 if (substr_count($html, '130.000 ₫') < 2 || str_contains($html, '1.048.000 ₫')) throw new RuntimeException('Dashboard must count paid, non-cancelled orders in both total and chart.');
-if (substr_count($html, 'class="sales-chart-column"') !== 30) throw new RuntimeException('Dashboard must show 30 days.');
+if (substr_count($html, 'class="sales-chart-point"') !== 30) throw new RuntimeException('Dashboard must show 30 daily points.');
+if (!str_contains($html, 'class="sales-chart-line"') || !str_contains($html, 'Ngày đặt hàng')) throw new RuntimeException('Dashboard must show a line chart with a date axis.');
 echo "Sales dashboard checks passed.\n";

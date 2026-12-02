@@ -6,7 +6,7 @@
     <title><?= htmlspecialchars($title ?? 'Sport Shop') ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/styles.css">
+    <link rel="stylesheet" href="/assets/css/styles.css?v=<?= filemtime(__DIR__ . '/../../../public/assets/css/styles.css') ?>">
     <?= $csrf_meta ?? '' ?>
 </head>
 <body>
@@ -125,7 +125,7 @@
         </div>
     </footer>
 
-    <script src="/assets/js/app.js"></script>
+    <script src="/assets/js/app.js?v=<?= filemtime(__DIR__ . '/../../../public/assets/js/app.js') ?>"></script>
     <script>
     function toggleMobileMenu() {
         document.getElementById('mobile-drawer').classList.toggle('open');

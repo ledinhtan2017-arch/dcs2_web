@@ -43,18 +43,41 @@ $statusMap = [
 </div>
 
 <section class="sales-chart" aria-labelledby="sales-chart-title">
-    <h2 id="sales-chart-title">Doanh số 30 ngày gần đây</h2>
-    <p>Đơn đã thanh toán, theo ngày đặt hàng; bao gồm phí vận chuyển.</p>
-    <?php $maxSales = max(1, ...array_column($sales, 'amount')); ?>
-    <div class="sales-chart-bars" role="img" aria-label="Biểu đồ doanh số theo ngày đặt hàng trong 30 ngày gần đây. Bảng số liệu phía dưới.">
-        <?php foreach ($sales as $day): ?>
-            <div class="sales-chart-column" title="<?= date('d/m/Y', strtotime($day['date'])) ?>: <?= number_format($day['amount'], 0, ',', '.') ?> ₫">
-                <span style="height:<?= $day['amount'] ? max(2, $day['amount'] / $maxSales * 100) : 0 ?>%"></span>
-            </div>
-        <?php endforeach; ?>
+    <h2 id="sales-chart-title">Doanh thu 30 ngày gần đây</h2>
+    <p>Đơn đã thanh toán, theo ngày đặt hàng; bao gồm phí vận chuyển và không tính đơn đã hủy.</p>
+    <?php
+    $maxSales = max(4, ...array_column($sales, 'amount'));
+    $chartPoints = [];
+    $lastIndex = count($sales) - 1;
+    foreach ($sales as $index => $day) {
+        $chartPoints[] = [
+            'x' => 160 + ($lastIndex > 0 ? $index / $lastIndex * 810 : 0),
+            'y' => 230 - $day['amount'] / $maxSales * 200,
+        ];
+    }
+    ?>
+    <div class="sales-chart-viewport">
+        <svg class="sales-chart-graph" viewBox="0 0 1000 285" role="img" aria-label="Đồ thị doanh thu theo ngày đặt hàng trong 30 ngày gần đây. Xem bảng số liệu từng ngày bên dưới.">
+            <text x="150" y="16" class="sales-chart-unit" text-anchor="end">Doanh thu (₫)</text>
+            <?php for ($tick = 0; $tick <= 4; $tick++):
+                $y = 230 - $tick * 50;
+            ?>
+                <line class="sales-chart-grid" x1="160" y1="<?= $y ?>" x2="970" y2="<?= $y ?>"></line>
+                <text class="sales-chart-label" x="150" y="<?= $y + 4 ?>" text-anchor="end"><?= number_format($maxSales * $tick / 4, 0, ',', '.') ?></text>
+            <?php endfor; ?>
+            <polyline class="sales-chart-line" points="<?php foreach ($chartPoints as $point): ?><?= round($point['x'], 2) ?>,<?= round($point['y'], 2) ?> <?php endforeach; ?>"></polyline>
+            <?php foreach ($sales as $index => $day): ?>
+                <circle class="sales-chart-point" cx="<?= round($chartPoints[$index]['x'], 2) ?>" cy="<?= round($chartPoints[$index]['y'], 2) ?>" r="4">
+                    <title><?= date('d/m/Y', strtotime($day['date'])) ?>: <?= number_format($day['amount'], 0, ',', '.') ?> ₫</title>
+                </circle>
+                <?php if ($index % 5 === 0 || $index === $lastIndex): ?>
+                    <text class="sales-chart-label" x="<?= round($chartPoints[$index]['x'], 2) ?>" y="252" text-anchor="middle"><?= date('d/m', strtotime($day['date'])) ?></text>
+                <?php endif; ?>
+            <?php endforeach; ?>
+            <text class="sales-chart-unit" x="970" y="278" text-anchor="end">Ngày đặt hàng</text>
+        </svg>
     </div>
-    <div class="sales-chart-axis"><span><?= date('d/m', strtotime($sales[0]['date'])) ?></span><span><?= date('d/m', strtotime($sales[count($sales)-1]['date'])) ?></span></div>
-    <details><summary>Xem số liệu từng ngày</summary><table class="data-table"><thead><tr><th>Ngày đặt</th><th>Doanh số</th></tr></thead><tbody>
+    <details><summary>Xem số liệu từng ngày</summary><table class="data-table"><thead><tr><th>Ngày đặt</th><th>Doanh thu</th></tr></thead><tbody>
         <?php foreach (array_reverse($sales) as $day): ?><tr><td><?= date('d/m/Y', strtotime($day['date'])) ?></td><td><?= number_format($day['amount'], 0, ',', '.') ?> ₫</td></tr><?php endforeach; ?>
     </tbody></table></details>
 </section>

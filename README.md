@@ -89,15 +89,23 @@ Nếu database đã có dữ liệu, không cần chạy lại seed. Khi tạo a
 
 ### Thanh toán chuyển khoản
 
-Chạy migration khi cập nhật dự án để thêm phương thức chuyển khoản vào database. Điền ba giá trị sau trong file `.env` của máy chủ (không đưa `.env` lên Git):
+Chạy migration khi cập nhật dự án để thêm phương thức chuyển khoản vào database. Điền thông tin tài khoản nhận tiền trong file `.env` của máy chủ (không đưa `.env` lên Git):
 
 ```ini
 BANK_NAME=Tên ngân hàng
 BANK_ACCOUNT_NUMBER=Số tài khoản
 BANK_ACCOUNT_NAME=Tên chủ tài khoản
+BANK_BIN=Mã BIN ngân hàng gồm 6 chữ số
+BANK_QR_TEMPLATE=compact2
 ```
 
-Sau khi điền đủ, khách có thể chọn chuyển khoản và dùng mã đơn làm nội dung chuyển tiền. Trong chi tiết đơn, quản trị viên kiểm tra giao dịch ngân hàng và bấm **Xác nhận đã nhận tiền**. Hệ thống không tự kết nối ngân hàng hay tự xác minh giao dịch. Đơn chuyển khoản chỉ chuyển sang giao hàng sau khi được xác nhận thanh toán; đơn chuyển khoản đã thanh toán cần xử lý hoàn tiền riêng và không thể hủy trực tiếp trong hệ thống.
+Ba trường tên ngân hàng, số tài khoản và tên chủ tài khoản bật lựa chọn chuyển khoản. Điền thêm `BANK_BIN` để hiển thị mã QR có số tiền bằng tổng thanh toán của đơn. Tra cứu BIN theo ngân hàng nhận tiền tại [danh sách ngân hàng VietQR](https://www.vietqr.io/api-bank/demo). Nếu chưa cấu hình BIN, khách vẫn có thể chuyển khoản thủ công bằng thông tin tài khoản, số tiền và nội dung hiển thị trên đơn.
+
+Nội dung chuyển khoản gồm mã đơn, ngày đặt hàng và tên sản phẩm đầu tiên; dấu gạch trong mã đơn được bỏ, nội dung được chuyển thành không dấu và tên sản phẩm có thể được rút gọn để phù hợp giới hạn 50 ký tự. Ảnh QR được tải từ dịch vụ VietQR Quick Link, vì vậy dịch vụ này nhận thông tin tài khoản, số tiền và nội dung chuyển khoản.
+
+`BANK_QR_TEMPLATE` là ID mẫu ảnh Quick Link, không bắt buộc và mặc định là `compact2`. Khi triển khai chính thức, tạo một template riêng theo [tài liệu VietQR Quick Link](https://www.vietqr.io/qr-dong) và đặt ID template đó trong `BANK_QR_TEMPLATE`.
+
+Trong chi tiết đơn, quản trị viên kiểm tra giao dịch ngân hàng và bấm **Xác nhận đã nhận tiền**. Hệ thống không tự kết nối ngân hàng hay tự xác minh giao dịch. Đơn chuyển khoản chỉ chuyển sang giao hàng sau khi được xác nhận thanh toán; đơn chuyển khoản đã thanh toán cần xử lý hoàn tiền riêng và không thể hủy trực tiếp trong hệ thống.
 
 Biểu đồ admin tính tổng giá trị đơn đã thanh toán theo ngày đặt, bao gồm phí vận chuyển; không tính đơn đã hủy. Khách đăng nhập có thể đánh giá sản phẩm sau khi đơn được giao, mỗi dòng sản phẩm trong đơn được đánh giá một lần.
 
