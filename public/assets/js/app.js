@@ -120,17 +120,69 @@
 
         var current = 0;
         var timer = null;
-        var paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+        var paused = motionPreference.matches;
         var hovered = false;
         var focused = false;
+        var playbackVersion = 0;
+        var pendingResets = [];
+
+        function canPlay() {
+            return !paused && !document.hidden;
+        }
+
+        function canAdvance() {
+            return canPlay() && !hovered && !focused;
+        }
+
+        function scheduleNext(delay) {
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+                if (!canAdvance()) return;
+                showSlide((current + 1) % slides.length);
+                updateTimer();
+            }, delay);
+        }
 
         function showSlide(index) {
+            if (index === current) return;
+            var previousSlide = slides[current];
+            var previousVideo = previousSlide.querySelector('.hero-video');
+            if (previousVideo) {
+                previousVideo.pause();
+                // Keep the last frame visible until the outgoing slide has faded out.
+                var previousIndex = current;
+                var resetTimer;
+                function finishReset(event) {
+                    if (event && (event.target !== previousSlide || event.propertyName !== 'opacity')) return;
+                    previousSlide.removeEventListener('transitionend', finishReset);
+                    clearTimeout(resetTimer);
+                    pendingResets[previousIndex] = null;
+                    previousVideo.classList.remove('is-playing');
+                    try { previousVideo.currentTime = 0; } catch (error) { /* metadata may not be available yet */ }
+                }
+                previousSlide.addEventListener('transitionend', finishReset);
+                resetTimer = setTimeout(finishReset, 800);
+                pendingResets[previousIndex] = function () {
+                    previousSlide.removeEventListener('transitionend', finishReset);
+                    clearTimeout(resetTimer);
+                    pendingResets[previousIndex] = null;
+                };
+            }
             slides[current].classList.remove('is-active');
             slides[current].setAttribute('aria-hidden', 'true');
             slides[current].setAttribute('inert', '');
             dots[current].classList.remove('is-active');
             dots[current].removeAttribute('aria-current');
             current = index;
+            if (pendingResets[current]) {
+                pendingResets[current]();
+                var incomingVideo = slides[current].querySelector('.hero-video');
+                if (incomingVideo) {
+                    incomingVideo.classList.remove('is-playing');
+                    try { incomingVideo.currentTime = 0; } catch (error) { /* metadata may not be available yet */ }
+                }
+            }
             slides[current].classList.add('is-active');
             slides[current].removeAttribute('aria-hidden');
             slides[current].removeAttribute('inert');
@@ -139,13 +191,83 @@
         }
 
         function updateTimer() {
-            clearInterval(timer);
+            clearTimeout(timer);
             timer = null;
+            playbackVersion += 1;
+            var version = playbackVersion;
             pauseButton.textContent = paused ? 'Phát tiếp' : 'Tạm dừng';
-            if (!paused && !hovered && !focused && !document.hidden) {
-                timer = setInterval(function () { showSlide((current + 1) % slides.length); }, 3000);
+            var video = slides[current].querySelector('.hero-video');
+            if (!canPlay()) {
+                if (video) video.pause();
+                return;
+            }
+            if (!video) {
+                if (canAdvance()) scheduleNext(5000);
+                return;
+            }
+
+            var restartingVideo = video.ended;
+            if (restartingVideo) {
+                if (canAdvance()) {
+                    showSlide((current + 1) % slides.length);
+                    updateTimer();
+                    return;
+                }
+                // Keep the current banner moving while the user interacts with it.
+                try { video.currentTime = 0; } catch (error) { /* metadata may not be available yet */ }
+            }
+
+            video.muted = true;
+            video.loop = false;
+            // Move on if the video cannot be loaded or autoplay is blocked.
+            if (canAdvance() && (video.paused || video.readyState < 3)) scheduleNext(5000);
+            if (!video.paused && !video.ended && !restartingVideo) return;
+            try {
+                var playResult = video.play();
+                if (playResult && typeof playResult.catch === 'function') {
+                    playResult.catch(function () {
+                        if (version === playbackVersion && slides[current].contains(video) && canAdvance()) {
+                            video.classList.remove('is-playing');
+                            scheduleNext(5000);
+                        }
+                    });
+                }
+            } catch (error) {
+                video.classList.remove('is-playing');
             }
         }
+
+        slides.forEach(function (slide) {
+            var video = slide.querySelector('.hero-video');
+            if (!video) return;
+            video.muted = true;
+            video.loop = false;
+            video.addEventListener('playing', function () {
+                if (!slides[current].contains(video) || !canPlay()) {
+                    video.pause();
+                    return;
+                }
+                video.classList.add('is-playing');
+                clearTimeout(timer);
+                timer = null;
+            });
+            video.addEventListener('ended', function () {
+                if (!slides[current].contains(video)) return;
+                if (canAdvance()) {
+                    showSlide((current + 1) % slides.length);
+                    updateTimer();
+                } else if (canPlay()) {
+                    updateTimer();
+                }
+            });
+            video.addEventListener('error', function () {
+                video.classList.remove('is-playing');
+                if (slides[current].contains(video) && canAdvance()) scheduleNext(5000);
+            });
+            video.addEventListener('waiting', function () {
+                if (slides[current].contains(video) && canAdvance()) scheduleNext(5000);
+            });
+        });
 
         dots.forEach(function (dot, index) {
             dot.addEventListener('click', function () { showSlide(index); updateTimer(); });
@@ -158,6 +280,12 @@
             if (!hero.contains(event.relatedTarget)) { focused = false; updateTimer(); }
         });
         document.addEventListener('visibilitychange', updateTimer);
+        if (motionPreference.addEventListener) {
+            motionPreference.addEventListener('change', function (event) {
+                paused = event.matches;
+                updateTimer();
+            });
+        }
         controls.hidden = false;
         updateTimer();
     }

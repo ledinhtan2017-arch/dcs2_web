@@ -13,7 +13,10 @@ $formatPrice = function($p) { return number_format((int)$p, 0, ',', '.') . ' ₫
             <a href="/search?q=" class="btn btn-outline hero-link">Khám phá ngay</a>
         </div>
     </div>
-    <div class="hero-slide" role="group" aria-label="2 / 5" aria-hidden="true" inert style="background-image:linear-gradient(135deg,rgba(0,0,0,.8),rgba(0,0,0,.35)),url('/assets/images/sports/poster_bongda.jpg');">
+    <div class="hero-slide hero-slide--video" role="group" aria-label="2 / 5" aria-hidden="true" inert style="background-image:linear-gradient(135deg,rgba(0,0,0,.8),rgba(0,0,0,.35)),url('/assets/images/sports/poster_bongda.jpg');">
+        <video class="hero-video" muted playsinline preload="metadata" aria-hidden="true">
+            <source src="/assets/videos/bong-da.mp4" type="video/mp4">
+        </video>
         <div class="hero-content">
             <h2 class="hero-title">Bứt phá<br>trên sân cỏ</h2>
             <p class="hero-subtitle">Sẵn sàng cho từng trận đấu với đồ bóng đá yêu thích.</p>
@@ -27,14 +30,20 @@ $formatPrice = function($p) { return number_format((int)$p, 0, ',', '.') . ' ₫
             <a href="/sports/cau-long" class="btn btn-outline hero-link">Khám phá cầu lông</a>
         </div>
     </div>
-    <div class="hero-slide" role="group" aria-label="4 / 5" aria-hidden="true" inert style="background-image:linear-gradient(135deg,rgba(0,0,0,.8),rgba(0,0,0,.35)),url('/assets/images/sports/poster_bongro.jpg');">
+    <div class="hero-slide hero-slide--video" role="group" aria-label="4 / 5" aria-hidden="true" inert style="background-image:linear-gradient(135deg,rgba(0,0,0,.8),rgba(0,0,0,.35)),url('/assets/images/sports/poster_bongro.jpg');">
+        <video class="hero-video" muted playsinline preload="metadata" aria-hidden="true">
+            <source src="/assets/videos/bong-ro.mp4" type="video/mp4">
+        </video>
         <div class="hero-content">
             <h2 class="hero-title">Bứt tốc<br>trên sân bóng rổ</h2>
             <p class="hero-subtitle">Khám phá trang bị cho những giờ phút trên sân bóng rổ.</p>
             <a href="/sports/bong-ro" class="btn btn-outline hero-link">Khám phá bóng rổ</a>
         </div>
     </div>
-    <div class="hero-slide" role="group" aria-label="5 / 5" aria-hidden="true" inert style="background-image:linear-gradient(135deg,rgba(0,0,0,.8),rgba(0,0,0,.35)),url('/assets/images/sports/poster_chaybo.jpg');">
+    <div class="hero-slide hero-slide--video" role="group" aria-label="5 / 5" aria-hidden="true" inert style="background-image:linear-gradient(135deg,rgba(0,0,0,.8),rgba(0,0,0,.35)),url('/assets/images/sports/poster_chaybo.jpg');">
+        <video class="hero-video" muted playsinline preload="metadata" aria-hidden="true">
+            <source src="/assets/videos/chay-bo.mp4" type="video/mp4">
+        </video>
         <div class="hero-content">
             <h2 class="hero-title">Sẵn sàng<br>cho mỗi bước chạy</h2>
             <p class="hero-subtitle">Tìm trang bị đồng hành cùng bạn trên mỗi cung đường.</p>
