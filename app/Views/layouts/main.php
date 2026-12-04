@@ -126,6 +126,7 @@
     </footer>
 
     <script src="/assets/js/app.js?v=<?= filemtime(__DIR__ . '/../../../public/assets/js/app.js') ?>"></script>
+    <script src="/assets/js/scroll-reveal.js?v=<?= filemtime(__DIR__ . '/../../../public/assets/js/scroll-reveal.js') ?>"></script>
     <script>
     function toggleMobileMenu() {
         document.getElementById('mobile-drawer').classList.toggle('open');

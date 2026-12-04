@@ -77,7 +77,7 @@ function setup() {
         now = end;
     }
 
-    const videos = [new Video(), null, new Video(), new Video()];
+    const videos = [null, new Video(), null, new Video(), new Video()];
     const slides = videos.map(video => {
         const slide = new Element();
         slide.querySelector = selector => selector === '.hero-video' ? video : null;
@@ -86,11 +86,12 @@ function setup() {
     });
     const dots = slides.map(() => new Element());
     const controls = new Element();
-    const pauseButton = new Element();
+    const previousButton = new Element();
+    const nextButton = new Element();
     const hero = new Element();
-    hero.querySelector = selector => ({ '.hero-controls': controls, '.hero-pause': pauseButton })[selector] || null;
+    hero.querySelector = selector => ({ '.hero-controls': controls, '.hero-prev': previousButton, '.hero-next': nextButton })[selector] || null;
     hero.querySelectorAll = selector => ({ '.hero-slide': slides, '.hero-dot': dots })[selector] || [];
-    hero.contains = element => [hero, ...slides, ...dots, pauseButton].includes(element);
+    hero.contains = element => [hero, ...slides, ...dots, previousButton, nextButton].includes(element);
     slides[0].classList.add('is-active');
     dots[0].classList.add('is-active');
 
@@ -109,7 +110,7 @@ function setup() {
     vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../public/assets/js/app.js'), 'utf8'), context);
     document.dispatch('DOMContentLoaded');
     return {
-        videos, slides, dots, pauseButton, tick,
+        videos, slides, dots, previousButton, nextButton, tick,
         active: () => slides.findIndex(slide => slide.classList.contains('is-active')),
     };
 }
@@ -117,46 +118,47 @@ function setup() {
 {
     const carousel = setup();
     assert.equal(carousel.active(), 0);
-    assert.equal(carousel.videos[0].loop, false);
-    carousel.tick(10000);
-    assert.equal(carousel.active(), 0, 'a playing video stays visible until it ends');
-    carousel.videos[0].finish();
-    assert.equal(carousel.active(), 1, 'the next banner appears when the video ends');
-    carousel.tick(4999);
-    assert.equal(carousel.active(), 1, 'an image remains visible for five seconds');
+    carousel.tick(9999);
+    assert.equal(carousel.active(), 0, 'an image remains visible for ten seconds');
     carousel.tick(1);
-    assert.equal(carousel.active(), 2, 'an image advances after five seconds');
-    carousel.videos[2].finish();
+    assert.equal(carousel.active(), 1, 'an image advances after ten seconds');
+    assert.equal(carousel.videos[1].loop, false);
+    carousel.tick(20000);
+    assert.equal(carousel.active(), 1, 'a playing video stays visible until it ends');
+    carousel.videos[1].finish();
+    assert.equal(carousel.active(), 2, 'the next banner appears when the video ends');
+    carousel.tick(10000);
     assert.equal(carousel.active(), 3);
     carousel.videos[3].finish();
+    assert.equal(carousel.active(), 4);
+    carousel.videos[4].finish();
     assert.equal(carousel.active(), 0, 'the last banner wraps to the first');
-    carousel.videos[0].finish();
-    carousel.tick(5000);
-    assert.equal(carousel.active(), 2, 'the sequence continues on the next cycle');
+    carousel.tick(10000);
+    assert.equal(carousel.active(), 1, 'the sequence continues on the next cycle');
 }
 
 {
     const carousel = setup();
-    carousel.pauseButton.dispatch('click');
-    assert.equal(carousel.videos[0].paused, true, 'pause stops the current video');
-    carousel.tick(10000);
-    assert.equal(carousel.active(), 0);
-    carousel.pauseButton.dispatch('click');
-    assert.equal(carousel.videos[0].paused, false, 'resume restarts the video');
-    carousel.videos[0].finish();
-    carousel.pauseButton.dispatch('click');
-    carousel.tick(10000);
-    assert.equal(carousel.active(), 1, 'pause stops the image timer');
-    carousel.pauseButton.dispatch('click');
+    carousel.previousButton.dispatch('click');
+    assert.equal(carousel.active(), 4, 'previous wraps to the last banner');
+    carousel.nextButton.dispatch('click');
+    assert.equal(carousel.active(), 0, 'next wraps to the first banner');
     carousel.tick(5000);
-    assert.equal(carousel.active(), 2, 'the image timer restarts after resume');
+    carousel.nextButton.dispatch('click');
+    assert.equal(carousel.active(), 1, 'next selects the following banner');
+    carousel.tick(10000);
+    assert.equal(carousel.active(), 1, 'manual navigation clears the old image timer');
+    carousel.videos[1].finish();
+    carousel.previousButton.dispatch('click');
+    assert.equal(carousel.active(), 1, 'previous selects the preceding banner');
 }
 
 {
     const carousel = setup();
-    carousel.videos[0].dispatch('error');
-    carousel.tick(5000);
-    assert.equal(carousel.active(), 1, 'a failed video does not block the carousel');
+    carousel.nextButton.dispatch('click');
+    carousel.videos[1].dispatch('error');
+    carousel.tick(10000);
+    assert.equal(carousel.active(), 2, 'a failed video does not block the carousel');
     carousel.dots[3].dispatch('click');
     assert.equal(carousel.active(), 3, 'navigation dots select the requested banner');
 }

@@ -51,6 +51,12 @@ $formatPrice = function($p) { return number_format((int)$p, 0, ',', '.') . ' ₫
         </div>
     </div>
     <div class="hero-controls" hidden>
+        <button type="button" class="hero-arrow hero-prev" aria-label="Banner trước">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" /></svg>
+        </button>
+        <button type="button" class="hero-arrow hero-next" aria-label="Banner tiếp theo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+        </button>
         <div class="hero-dots" aria-label="Chọn banner">
             <button type="button" class="hero-dot is-active" aria-label="Banner 1" aria-current="true"></button>
             <button type="button" class="hero-dot" aria-label="Banner 2"></button>
@@ -58,7 +64,6 @@ $formatPrice = function($p) { return number_format((int)$p, 0, ',', '.') . ' ₫
             <button type="button" class="hero-dot" aria-label="Banner 4"></button>
             <button type="button" class="hero-dot" aria-label="Banner 5"></button>
         </div>
-        <button type="button" class="hero-pause">Tạm dừng</button>
     </div>
 </section>
 

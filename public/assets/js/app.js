@@ -115,15 +115,14 @@
         var slides = hero.querySelectorAll('.hero-slide');
         var controls = hero.querySelector('.hero-controls');
         var dots = hero.querySelectorAll('.hero-dot');
-        var pauseButton = hero.querySelector('.hero-pause');
-        if (slides.length < 2 || !controls || dots.length !== slides.length || !pauseButton) return;
+        var previousButton = hero.querySelector('.hero-prev');
+        var nextButton = hero.querySelector('.hero-next');
+        if (slides.length < 2 || !controls || dots.length !== slides.length || !previousButton || !nextButton) return;
 
         var current = 0;
         var timer = null;
         var motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
         var paused = motionPreference.matches;
-        var hovered = false;
-        var focused = false;
         var playbackVersion = 0;
         var pendingResets = [];
 
@@ -132,7 +131,7 @@
         }
 
         function canAdvance() {
-            return canPlay() && !hovered && !focused;
+            return canPlay();
         }
 
         function scheduleNext(delay) {
@@ -195,40 +194,34 @@
             timer = null;
             playbackVersion += 1;
             var version = playbackVersion;
-            pauseButton.textContent = paused ? 'Phát tiếp' : 'Tạm dừng';
             var video = slides[current].querySelector('.hero-video');
             if (!canPlay()) {
                 if (video) video.pause();
                 return;
             }
             if (!video) {
-                if (canAdvance()) scheduleNext(5000);
+                if (canAdvance()) scheduleNext(10000);
                 return;
             }
 
-            var restartingVideo = video.ended;
-            if (restartingVideo) {
-                if (canAdvance()) {
-                    showSlide((current + 1) % slides.length);
-                    updateTimer();
-                    return;
-                }
-                // Keep the current banner moving while the user interacts with it.
-                try { video.currentTime = 0; } catch (error) { /* metadata may not be available yet */ }
+            if (video.ended) {
+                showSlide((current + 1) % slides.length);
+                updateTimer();
+                return;
             }
 
             video.muted = true;
             video.loop = false;
             // Move on if the video cannot be loaded or autoplay is blocked.
-            if (canAdvance() && (video.paused || video.readyState < 3)) scheduleNext(5000);
-            if (!video.paused && !video.ended && !restartingVideo) return;
+            if (canAdvance() && (video.paused || video.readyState < 3)) scheduleNext(10000);
+            if (!video.paused) return;
             try {
                 var playResult = video.play();
                 if (playResult && typeof playResult.catch === 'function') {
                     playResult.catch(function () {
                         if (version === playbackVersion && slides[current].contains(video) && canAdvance()) {
                             video.classList.remove('is-playing');
-                            scheduleNext(5000);
+                            scheduleNext(10000);
                         }
                     });
                 }
@@ -256,28 +249,27 @@
                 if (canAdvance()) {
                     showSlide((current + 1) % slides.length);
                     updateTimer();
-                } else if (canPlay()) {
-                    updateTimer();
                 }
             });
             video.addEventListener('error', function () {
                 video.classList.remove('is-playing');
-                if (slides[current].contains(video) && canAdvance()) scheduleNext(5000);
+                if (slides[current].contains(video) && canAdvance()) scheduleNext(10000);
             });
             video.addEventListener('waiting', function () {
-                if (slides[current].contains(video) && canAdvance()) scheduleNext(5000);
+                if (slides[current].contains(video) && canAdvance()) scheduleNext(10000);
             });
         });
 
         dots.forEach(function (dot, index) {
             dot.addEventListener('click', function () { showSlide(index); updateTimer(); });
         });
-        pauseButton.addEventListener('click', function () { paused = !paused; updateTimer(); });
-        hero.addEventListener('mouseenter', function () { hovered = true; updateTimer(); });
-        hero.addEventListener('mouseleave', function () { hovered = false; updateTimer(); });
-        hero.addEventListener('focusin', function () { focused = true; updateTimer(); });
-        hero.addEventListener('focusout', function (event) {
-            if (!hero.contains(event.relatedTarget)) { focused = false; updateTimer(); }
+        previousButton.addEventListener('click', function () {
+            showSlide((current - 1 + slides.length) % slides.length);
+            updateTimer();
+        });
+        nextButton.addEventListener('click', function () {
+            showSlide((current + 1) % slides.length);
+            updateTimer();
         });
         document.addEventListener('visibilitychange', updateTimer);
         if (motionPreference.addEventListener) {
